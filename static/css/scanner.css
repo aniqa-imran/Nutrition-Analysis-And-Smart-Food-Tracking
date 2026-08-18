@@ -1,0 +1,744 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #172033;
+}
+
+.page {
+    min-height: 100vh;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+    height: 72px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 5%;
+}
+
+.brand {
+    color: #16a34a;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.brand span {
+    color: #172033;
+}
+
+.brand small {
+    font-size: 12px;
+    color: #16a34a;
+    margin-left: 3px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.nav-links a {
+    color: #344054;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nav-links a:hover {
+    color: #16a34a;
+}
+
+.nav-links .logout {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 9px 15px;
+    border-radius: 8px;
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+    width: min(1150px, 92%);
+    margin: auto;
+    padding: 42px 0 70px;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.hero-icon {
+    width: 62px;
+    height: 62px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 17px;
+    background: #dcfce7;
+    font-size: 30px;
+}
+
+.eyebrow {
+    color: #16a34a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.hero h1 {
+    font-size: 32px;
+    margin: 4px 0 7px;
+}
+
+.hero p {
+    color: #667085;
+    font-size: 15px;
+}
+
+
+/* =========================
+   FLASH
+========================= */
+
+.flash-container {
+    margin-bottom: 22px;
+}
+
+.flash {
+    position: relative;
+    padding: 14px 45px 14px 18px;
+    border-radius: 11px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.flash.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.flash.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.flash button {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+
+    font-size: 20px;
+    cursor: pointer;
+    color: inherit;
+}
+
+
+/* =========================
+   SCANNER GRID
+========================= */
+
+.scanner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.scanner-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 27px;
+
+    box-shadow:
+        0 6px 25px rgba(0, 0, 0, 0.04);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 24px;
+}
+
+.heading-icon {
+    width: 46px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ecfdf3;
+    border-radius: 12px;
+
+    font-size: 22px;
+}
+
+.result-icon {
+    background: #eff6ff;
+}
+
+.card-heading h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.card-heading p {
+    color: #667085;
+    font-size: 13px;
+}
+
+
+/* =========================
+   UPLOAD
+========================= */
+
+.upload-area {
+    min-height: 290px;
+
+    border: 2px dashed #b7dfc3;
+    border-radius: 17px;
+
+    background: #f8fffa;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition: 0.25s;
+}
+
+.upload-area:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.upload-placeholder {
+    padding: 25px;
+}
+
+.upload-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.upload-placeholder h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.upload-placeholder p {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 17px;
+}
+
+.browse-btn {
+    display: inline-block;
+    background: #16a34a;
+    color: #ffffff;
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.image-preview {
+    display: none;
+
+    width: 100%;
+    height: 290px;
+
+    object-fit: cover;
+}
+
+.file-info {
+    color: #667085;
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 18px;
+}
+
+
+/* =========================
+   ANALYZE BUTTON
+========================= */
+
+.analyze-btn {
+    width: 100%;
+    border: none;
+
+    background: #16a34a;
+    color: white;
+
+    padding: 14px;
+    margin-top: 12px;
+
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.analyze-btn:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+}
+
+.analyze-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+
+/* =========================
+   NOTE
+========================= */
+
+.scanner-note {
+    display: flex;
+    gap: 9px;
+
+    background: #f8fafc;
+
+    border-radius: 10px;
+
+    padding: 12px;
+
+    margin-top: 15px;
+}
+
+.scanner-note span {
+    font-size: 17px;
+}
+
+.scanner-note p {
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   EMPTY RESULT
+========================= */
+
+.empty-result {
+    min-height: 400px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    text-align: center;
+}
+
+.empty-ai-icon {
+    width: 75px;
+    height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #f1f5f9;
+
+    font-size: 35px;
+
+    margin-bottom: 18px;
+}
+
+.empty-result h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.empty-result > p {
+    color: #667085;
+    font-size: 13px;
+    max-width: 290px;
+    line-height: 1.6;
+}
+
+.steps {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.steps div {
+    color: #667085;
+    font-size: 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.steps span {
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dcfce7;
+    color: #15803d;
+
+    border-radius: 50%;
+
+    font-weight: 800;
+}
+
+
+/* =========================
+   RESULT
+========================= */
+
+.result-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+
+    border-radius: 15px;
+
+    padding: 22px;
+
+    text-align: center;
+}
+
+.success-circle {
+    width: 44px;
+    height: 44px;
+
+    margin: auto auto 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #16a34a;
+    color: white;
+
+    border-radius: 50%;
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.result-label {
+    color: #15803d;
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 800;
+}
+
+.result-box h2 {
+    margin: 7px 0 17px;
+    font-size: 24px;
+}
+
+.confidence {
+    display: flex;
+    justify-content: space-between;
+
+    color: #667085;
+    font-size: 12px;
+}
+
+.confidence strong {
+    color: #15803d;
+}
+
+.confidence-bar {
+    height: 7px;
+    background: #d1fae5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.confidence-bar div {
+    height: 100%;
+    background: #16a34a;
+    border-radius: inherit;
+}
+
+
+/* =========================
+   NUTRITION
+========================= */
+
+.nutrition-title {
+    margin: 22px 0 12px;
+
+    color: #344054;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.nutrition-grid div {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 6px;
+    text-align: center;
+}
+
+.nutrition-grid span {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.nutrition-grid strong {
+    display: block;
+    font-size: 16px;
+}
+
+.nutrition-grid small {
+    color: #667085;
+    font-size: 10px;
+}
+
+
+/* =========================
+   ADD MEAL FORM
+========================= */
+
+.meal-form {
+    margin-top: 20px;
+
+    display: grid;
+    gap: 8px;
+}
+
+.meal-form label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 700;
+
+    margin-top: 5px;
+}
+
+.meal-form select,
+.meal-form input {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 9px;
+
+    outline: none;
+    font-size: 14px;
+}
+
+.meal-form select:focus,
+.meal-form input:focus {
+    border-color: #16a34a;
+}
+
+.add-meal-btn {
+    border: none;
+
+    background: #172033;
+    color: white;
+
+    padding: 13px;
+
+    border-radius: 9px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    margin-top: 8px;
+
+    transition: 0.2s;
+}
+
+.add-meal-btn:hover {
+    background: #0f172a;
+}
+
+
+/* =========================
+   HOW IT WORKS
+========================= */
+
+.how-section {
+    margin-top: 50px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.section-title > span {
+    color: #16a34a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.section-title h2 {
+    font-size: 25px;
+    margin-top: 5px;
+}
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.how-card {
+    position: relative;
+
+    background: white;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 15px;
+
+    padding: 23px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.step-number {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+
+    color: #d1d5db;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.how-icon {
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.how-card h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.how-card p {
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+
+    .scanner-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .how-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 0 15px;
+    }
+
+    .nav-links {
+        gap: 8px;
+    }
+
+    .nav-links a:not(.logout) {
+        display: none;
+    }
+
+    .container {
+        width: 92%;
+        padding-top: 28px;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+
+    .scanner-card {
+        padding: 19px;
+    }
+
+    .nutrition-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .how-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

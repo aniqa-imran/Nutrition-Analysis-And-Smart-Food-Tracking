@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>NutriTrack AI</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7f6;
+            color: #1f2937;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            background: #ffffff;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+
+        .logo span {
+            color: #16a34a;
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+
+        .hero h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+            line-height: 1.15;
+        }
+
+
+        .hero h1 span {
+            color: #16a34a;
+        }
+
+
+        .hero p {
+            font-size: 19px;
+            line-height: 1.7;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+
+        /* =====================================================
+           GET STARTED BUTTON
+        ===================================================== */
+
+        .primary-btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background: #16a34a;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+
+        .primary-btn:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.20);
+        }
+
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+
+        /* =====================================================
+           FEATURES
+        ===================================================== */
+
+        .features {
+            padding: 60px 8%;
+            background: #ffffff;
+        }
+
+
+        .features h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+            color: #111827;
+        }
+
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+
+        .card {
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+
+        .card h3 {
+            margin: 15px 0 10px;
+            color: #111827;
+        }
+
+
+        .card p {
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #111827;
+            color: #ffffff;
+        }
+
+
+        /* =====================================================
+           TABLET
+        ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 500px) {
+
+            .navbar {
+                padding: 16px 5%;
+            }
+
+
+            .navbar > div:last-child {
+                display: none;
+            }
+
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+
+            .hero {
+                min-height: 70vh;
+            }
+
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+
+            .hero p {
+                font-size: 16px;
+            }
+
+
+            .primary-btn {
+                padding: 13px 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         NAVBAR
+    ===================================================== -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            Nutri<span>Track AI</span>
+        </div>
+
+
+        <div>
+            AI Nutrition Assistant
+        </div>
+
+    </nav>
+
+
+
+    <!-- =====================================================
+         HERO
+    ===================================================== -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+
+            <h1>
+
+                Smart Nutrition Tracking with
+                <span>AI</span>
+
+            </h1>
+
+
+            <p>
+
+                Analyze your meals, recognize food using AI,
+                track calories and nutrients, and receive
+                personalized nutrition recommendations.
+
+            </p>
+
+
+            <a
+                href="{{ url_for('auth.login') }}"
+                class="primary-btn"
+            >
+
+                Get Started →
+
+            </a>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FEATURES
+    ===================================================== -->
+
+    <section class="features">
+
+
+        <h2>
+            What NutriTrack AI Offers
+        </h2>
+
+
+        <div class="cards">
+
+
+            <!-- CARD 1 -->
+
+            <div class="card">
+
+                <div style="font-size: 40px;">
+                    📷
+                </div>
+
+
+                <h3>
+                    AI Food Recognition
+                </h3>
+
+
+                <p>
+
+                    Upload a food image and our AI system
+                    identifies the meal.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- CARD 2 -->
+
+            <div class="card">
+
+                <div style="font-size: 40px;">
+                    🔥
+                </div>
+
+
+                <h3>
+                    Calorie Tracking
+                </h3>
+
+
+                <p>
+
+                    Monitor daily calories and nutritional
+                    intake.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- CARD 3 -->
+
+            <div class="card">
+
+                <div style="font-size: 40px;">
+                    📊
+                </div>
+
+
+                <h3>
+                    Nutrition Dashboard
+                </h3>
+
+
+                <p>
+
+                    View calories, protein, carbohydrates
+                    and fats through a dashboard.
+
+                </p>
+
+            </div>
+
+
+
+            <!-- CARD 4 -->
+
+            <div class="card">
+
+                <div style="font-size: 40px;">
+                    💡
+                </div>
+
+
+                <h3>
+                    Smart Recommendations
+                </h3>
+
+
+                <p>
+
+                    Receive personalized suggestions based
+                    on your nutrition intake.
+
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+
+    <footer>
+
+        © 2026 NutriTrack AI —
+        Nutrition Analysis & Smart Food Tracking
+
+    </footer>
+
+
+</body>
+
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Food Scanner | NutriTrack AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/scanner.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="page">
+
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+            🥗 Nutri<span>Track</span>
+            <small>AI</small>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">
+                ← Dashboard
+            </a>
+
+            <a href="{{ url_for('meals.meal_tracker') }}">
+                🍽️ Meal Tracker
+            </a>
+
+            <a
+                href="{{ url_for('auth.logout') }}"
+                class="logout"
+            >
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="container">
+
+
+        <!-- HEADING -->
+
+        <section class="hero">
+
+            <div class="hero-icon">
+                📷
+            </div>
+
+            <div>
+
+                <span class="eyebrow">
+                    AI POWERED
+                </span>
+
+                <h1>
+                    AI Food Scanner
+                </h1>
+
+                <p>
+                    Upload a photo of your meal and analyze
+                    its nutrition with NutriTrack AI.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             FLASH MESSAGES
+        ================================================== -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash {{ category }}">
+
+                            {% if category == "success" %}
+                                ✅
+                            {% else %}
+                                ⚠️
+                            {% endif %}
+
+                            {{ message }}
+
+                            <button
+                                type="button"
+                                onclick="this.parentElement.remove()"
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- =================================================
+             SCANNER GRID
+        ================================================== -->
+
+        <section class="scanner-grid">
+
+
+            <!-- =================================================
+                 LEFT: UPLOAD
+            ================================================== -->
+
+            <div class="scanner-card">
+
+                <div class="card-heading">
+
+                    <div class="heading-icon">
+                        📸
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Upload Food Image
+                        </h2>
+
+                        <p>
+                            JPG, PNG, JPEG or WEBP
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('scanner.analyze_food') }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    id="scannerForm"
+                >
+
+                    <label
+                        for="food_image"
+                        class="upload-area"
+                        id="uploadArea"
+                    >
+
+                        <div
+                            id="uploadPlaceholder"
+                            class="upload-placeholder"
+                        >
+
+                            <div class="upload-icon">
+                                ☁️
+                            </div>
+
+                            <h3>
+                                Drop your food image here
+                            </h3>
+
+                            <p>
+                                or click to browse from your device
+                            </p>
+
+                            <span class="browse-btn">
+                                Choose Image
+                            </span>
+
+                        </div>
+
+
+                        <img
+                            id="imagePreview"
+                            class="image-preview"
+                            alt="Food preview"
+                        >
+
+                    </label>
+
+
+                    <input
+                        type="file"
+                        name="food_image"
+                        id="food_image"
+                        accept="image/png,image/jpeg,image/webp"
+                        hidden
+                        required
+                    >
+
+
+                    <div
+                        class="file-info"
+                        id="fileInfo"
+                    >
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="analyze-btn"
+                        id="analyzeBtn"
+                    >
+
+                        ✨ Analyze Food with AI
+
+                    </button>
+
+                </form>
+
+
+                <div class="scanner-note">
+
+                    <span>💡</span>
+
+                    <p>
+                        For best results, use a clear image
+                        showing the food from a good angle.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 RIGHT: RESULT
+            ================================================== -->
+
+            <div class="scanner-card result-card">
+
+                <div class="card-heading">
+
+                    <div class="heading-icon result-icon">
+                        🧠
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            AI Analysis
+                        </h2>
+
+                        <p>
+                            Food recognition result
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if detected_food %}
+
+
+                    <!-- =================================================
+                         RESULT
+                    ================================================== -->
+
+                    <div class="result-box">
+
+                        <div class="success-circle">
+                            ✓
+                        </div>
+
+                        <span class="result-label">
+                            FOOD DETECTED
+                        </span>
+
+                        <h2>
+                            {{ detected_food.name }}
+                        </h2>
+
+                        <div class="confidence">
+
+                            <span>
+                                AI Confidence
+                            </span>
+
+                            <strong id="confidenceValue">
+                                {{ confidence }}%
+                            </strong>
+
+                        </div>
+
+
+                        <!--
+                            IMPORTANT:
+                            Jinja is NOT placed inside style=""
+                            anymore. JavaScript handles the width.
+                        -->
+
+                        <div
+                            class="confidence-bar"
+                            data-confidence="{{ confidence }}"
+                        >
+
+                            <div
+                                id="confidenceFill"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         NUTRITION
+                    ================================================== -->
+
+                    <div class="nutrition-title">
+                        Nutrition per 100g
+                    </div>
+
+                    <div class="nutrition-grid">
+
+
+                        <div>
+
+                            <span>🔥</span>
+
+                            <strong>
+                                {{ "%.0f"|format(detected_food.calories) }}
+                            </strong>
+
+                            <small>
+                                kcal
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>🥩</span>
+
+                            <strong>
+                                {{ "%.1f"|format(detected_food.protein) }}
+                            </strong>
+
+                            <small>
+                                Protein
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>🍞</span>
+
+                            <strong>
+                                {{ "%.1f"|format(detected_food.carbs) }}
+                            </strong>
+
+                            <small>
+                                Carbs
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>🥑</span>
+
+                            <strong>
+                                {{ "%.1f"|format(detected_food.fat) }}
+                            </strong>
+
+                            <small>
+                                Fat
+                            </small>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ADD TO MEAL
+                    ================================================== -->
+
+                    <form
+                        action="{{ url_for('scanner.add_scanned_meal') }}"
+                        method="POST"
+                        class="meal-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="food_id"
+                            value="{{ detected_food.id }}"
+                        >
+
+
+                        <label>
+                            Meal Type
+                        </label>
+
+
+                        <select
+                            name="meal_type"
+                            required
+                        >
+
+                            <option value="">
+                                Select meal type
+                            </option>
+
+                            <option value="Breakfast">
+                                🌅 Breakfast
+                            </option>
+
+                            <option value="Lunch">
+                                ☀️ Lunch
+                            </option>
+
+                            <option value="Dinner">
+                                🌙 Dinner
+                            </option>
+
+                            <option value="Snack">
+                                🍎 Snack
+                            </option>
+
+                        </select>
+
+
+                        <label>
+                            Quantity (grams)
+                        </label>
+
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            value="100"
+                            min="1"
+                            step="1"
+                            required
+                        >
+
+
+                        <button
+                            type="submit"
+                            class="add-meal-btn"
+                        >
+
+                            + Add to Meal Tracker
+
+                        </button>
+
+                    </form>
+
+
+                {% else %}
+
+
+                    <!-- =================================================
+                         EMPTY RESULT
+                    ================================================== -->
+
+                    <div class="empty-result">
+
+                        <div class="empty-ai-icon">
+                            🤖
+                        </div>
+
+                        <h3>
+                            Ready to Analyze
+                        </h3>
+
+                        <p>
+                            Upload a food image to see
+                            the recognition result and
+                            nutrition information here.
+                        </p>
+
+
+                        <div class="steps">
+
+
+                            <div>
+
+                                <span>
+                                    1
+                                </span>
+
+                                Upload
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    2
+                                </span>
+
+                                Analyze
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    3
+                                </span>
+
+                                Track
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             HOW IT WORKS
+        ================================================== -->
+
+        <section class="how-section">
+
+            <div class="section-title">
+
+                <span>
+                    SIMPLE & SMART
+                </span>
+
+                <h2>
+                    How NutriTrack AI Scanner Works
+                </h2>
+
+            </div>
+
+
+            <div class="how-grid">
+
+
+                <div class="how-card">
+
+                    <div class="step-number">
+                        01
+                    </div>
+
+                    <div class="how-icon">
+                        📷
+                    </div>
+
+                    <h3>
+                        Upload
+                    </h3>
+
+                    <p>
+                        Take a photo of your food
+                        or select one from your device.
+                    </p>
+
+                </div>
+
+
+                <div class="how-card">
+
+                    <div class="step-number">
+                        02
+                    </div>
+
+                    <div class="how-icon">
+                        🧠
+                    </div>
+
+                    <h3>
+                        Analyze
+                    </h3>
+
+                    <p>
+                        The food recognition module
+                        analyzes the uploaded image.
+                    </p>
+
+                </div>
+
+
+                <div class="how-card">
+
+                    <div class="step-number">
+                        03
+                    </div>
+
+                    <div class="how-icon">
+                        📊
+                    </div>
+
+                    <h3>
+                        Get Nutrition
+                    </h3>
+
+                    <p>
+                        View calories, protein,
+                        carbohydrates and fat.
+                    </p>
+
+                </div>
+
+
+                <div class="how-card">
+
+                    <div class="step-number">
+                        04
+                    </div>
+
+                    <div class="how-icon">
+                        🍽️
+                    </div>
+
+                    <h3>
+                        Track
+                    </h3>
+
+                    <p>
+                        Add the recognized food
+                        directly to your meal tracker.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const confidenceBar =
+            document.querySelector(".confidence-bar");
+
+        const confidenceFill =
+            document.getElementById("confidenceFill");
+
+
+        if (confidenceBar && confidenceFill) {
+
+            let confidence =
+                parseFloat(
+                    confidenceBar.dataset.confidence
+                );
+
+
+            if (isNaN(confidence)) {
+                confidence = 0;
+            }
+
+
+            confidence =
+                Math.max(
+                    0,
+                    Math.min(
+                        confidence,
+                        100
+                    )
+                );
+
+
+            confidenceFill.style.width =
+                confidence + "%";
+
+        }
+
+    });
+
+
+    /* =====================================================
+       IMAGE PREVIEW
+    ====================================================== */
+
+    const foodImage =
+        document.getElementById("food_image");
+
+    const imagePreview =
+        document.getElementById("imagePreview");
+
+    const uploadPlaceholder =
+        document.getElementById("uploadPlaceholder");
+
+    const fileInfo =
+        document.getElementById("fileInfo");
+
+
+    if (foodImage) {
+
+        foodImage.addEventListener(
+            "change",
+            function () {
+
+                const file =
+                    this.files[0];
+
+
+                if (!file) {
+                    return;
+                }
+
+
+                if (fileInfo) {
+
+                    fileInfo.textContent =
+                        file.name;
+
+                }
+
+
+                if (imagePreview) {
+
+                    const reader =
+                        new FileReader();
+
+
+                    reader.onload =
+                        function (event) {
+
+                            imagePreview.src =
+                                event.target.result;
+
+                            imagePreview.style.display =
+                                "block";
+
+
+                            if (uploadPlaceholder) {
+
+                                uploadPlaceholder.style.display =
+                                    "none";
+
+                            }
+
+                        };
+
+
+                    reader.readAsDataURL(file);
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       DRAG & DROP
+    ====================================================== */
+
+    const uploadArea =
+        document.getElementById("uploadArea");
+
+
+    if (uploadArea && foodImage) {
+
+        uploadArea.addEventListener(
+            "dragover",
+            function (event) {
+
+                event.preventDefault();
+
+                uploadArea.classList.add(
+                    "dragging"
+                );
+
+            }
+        );
+
+
+        uploadArea.addEventListener(
+            "dragleave",
+            function () {
+
+                uploadArea.classList.remove(
+                    "dragging"
+                );
+
+            }
+        );
+
+
+        uploadArea.addEventListener(
+            "drop",
+            function (event) {
+
+                event.preventDefault();
+
+
+                uploadArea.classList.remove(
+                    "dragging"
+                );
+
+
+                const files =
+                    event.dataTransfer.files;
+
+
+                if (files.length > 0) {
+
+                    foodImage.files =
+                        files;
+
+
+                    foodImage.dispatchEvent(
+                        new Event("change")
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+</script>
+
+
+<script
+    src="{{ url_for('static', filename='js/scanner.js') }}"
+></script>
+
+
+</body>
+
+</html>

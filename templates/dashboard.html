@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | NutriTrack AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        /* =====================================================
+           PROFILE MODAL
+        ===================================================== */
+
+        .profile-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .profile-modal-overlay.active {
+            display: flex;
+        }
+
+        .profile-modal {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+            position: relative;
+            animation: profilePopup 0.2s ease;
+        }
+
+        @keyframes profilePopup {
+
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+        }
+
+        .profile-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .profile-close:hover {
+            background: #e2e8f0;
+        }
+
+        .profile-modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-modal-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .profile-modal-header h2 {
+            margin: 0 0 5px;
+            color: #172033;
+        }
+
+        .profile-modal-header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .profile-info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .profile-info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 9px 0;
+        }
+
+        .profile-info-row:not(:last-child) {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-info-row span:first-child {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .profile-info-row strong {
+            color: #172033;
+            font-size: 14px;
+        }
+
+        .profile-logout {
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .profile-logout:hover {
+            background: #fecaca;
+        }
+
+        /* Recommendations button as link */
+        .ai-btn {
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     MOBILE OVERLAY
+========================================================= -->
+
+<div class="overlay" id="overlay"></div>
+
+
+<!-- =========================================================
+     PROFILE MODAL
+========================================================= -->
+
+<div class="profile-modal-overlay"
+     id="profileModal"
+     onclick="closeProfileOutside(event)">
+
+    <div class="profile-modal">
+
+        <button type="button"
+                class="profile-close"
+                onclick="closeProfileModal()">
+            ×
+        </button>
+
+
+        <div class="profile-modal-header">
+
+            <div class="profile-modal-avatar">
+
+                {{ (user_name|default('User', true))[0]|upper }}
+
+            </div>
+
+            <h2>
+                {{ user_name|default('User', true) }}
+            </h2>
+
+            <p>
+                NutriTrack AI Member
+            </p>
+
+        </div>
+
+
+        <div class="profile-info-box">
+
+            <div class="profile-info-row">
+
+                <span>
+                    Name
+                </span>
+
+                <strong>
+                    {{ user_name|default('User', true) }}
+                </strong>
+
+            </div>
+
+
+            <div class="profile-info-row">
+
+                <span>
+                    Account
+                </span>
+
+                <strong>
+                    Nutrition Member
+                </strong>
+
+            </div>
+
+
+            <div class="profile-info-row">
+
+                <span>
+                    Status
+                </span>
+
+                <strong>
+                    Active
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <a href="{{ url_for('auth.logout') }}"
+           class="profile-logout">
+
+            Logout
+
+        </a>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     SIDEBAR
+========================================================= -->
+
+<aside class="sidebar" id="sidebar">
+
+
+    <!-- BRAND -->
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🥗
+        </div>
+
+        <div>
+
+            <h2>
+                Nutri<span>Track</span>
+            </h2>
+
+            <small>
+                AI Nutrition Assistant
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+        <p class="nav-title">
+            MAIN MENU
+        </p>
+
+
+        <!-- DASHBOARD -->
+
+        <a href="{{ url_for('dashboard') }}"
+           class="nav-item active">
+
+            <span>⌂</span>
+
+            Dashboard
+
+        </a>
+
+
+        <!-- AI FOOD SCANNER -->
+
+        <a href="{{ url_for('scanner.scanner_page') }}"
+           class="nav-item">
+
+            <span>📷</span>
+
+            AI Food Scanner
+
+        </a>
+
+
+        <!-- MEAL TRACKER -->
+
+        <a href="{{ url_for('meals.meal_tracker') }}"
+           class="nav-item">
+
+            <span>🍽️</span>
+
+            Meal Tracker
+
+        </a>
+
+
+        <!-- NUTRITION ANALYTICS -->
+
+        <a href="{{ url_for('analytics') }}"
+           class="nav-item">
+
+            <span>📊</span>
+
+            Nutrition Analytics
+
+        </a>
+
+
+        <!-- AI RECOMMENDATIONS -->
+
+        <a href="{{ url_for('recommendations') }}"
+           class="nav-item">
+
+            <span>💡</span>
+
+            AI Recommendations
+
+        </a>
+
+
+        <p class="nav-title second-title">
+            PERSONAL
+        </p>
+
+
+        <!-- WATER TRACKER -->
+
+        <a href="{{ url_for('water_tracker') }}"
+           class="nav-item">
+
+            <span>💧</span>
+
+            Water Tracker
+
+        </a>
+
+
+        <!-- MY PROFILE -->
+
+        <a href="#"
+           class="nav-item"
+           onclick="openProfileModal(); return false;">
+
+            <span>👤</span>
+
+            My Profile
+
+        </a>
+
+    </nav>
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-bottom">
+
+        <div class="help-card">
+
+            <div class="help-icon">
+                ✨
+            </div>
+
+            <strong>
+                Smart Nutrition
+            </strong>
+
+            <p>
+                Let AI help you build healthier eating habits.
+            </p>
+
+        </div>
+
+
+        <a href="{{ url_for('auth.logout') }}"
+           class="logout">
+
+            <span>
+                ↪
+            </span>
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================================
+     MAIN CONTENT
+========================================================= -->
+
+<main class="main-content">
+
+
+    <!-- =====================================================
+         TOP BAR
+    ====================================================== -->
+
+    <header class="topbar">
+
+        <button class="menu-btn"
+                id="menuBtn"
+                type="button">
+
+            ☰
+
+        </button>
+
+
+        <div class="page-title">
+
+            <h1>
+                Dashboard
+            </h1>
+
+            <p>
+                Your daily nutrition overview
+            </p>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <button class="notification-btn"
+                    type="button"
+                    onclick="showNotification()">
+
+                🔔
+
+                <span class="notification-dot"></span>
+
+            </button>
+
+
+            <div class="profile-mini">
+
+                <div class="avatar">
+
+                    {{ (user_name|default('User', true))[0]|upper }}
+
+                </div>
+
+
+                <div class="profile-info">
+
+                    <strong>
+                        {{ user_name|default('User', true) }}
+                    </strong>
+
+                    <span>
+                        Nutrition Member
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         DASHBOARD CONTENT
+    ====================================================== -->
+
+    <section class="dashboard-content">
+
+
+        <!-- WELCOME -->
+
+        <div class="welcome-section">
+
+            <div>
+
+                <p class="date-text"
+                   id="currentDate">
+                </p>
+
+
+                <h2>
+
+                    Good morning,
+                    {{ user_name|default('User', true) }}! 👋
+
+                </h2>
+
+
+                <p>
+
+                    Let's take care of your nutrition today.
+
+                </p>
+
+            </div>
+
+
+            <a href="{{ url_for('meals.meal_tracker') }}"
+               class="primary-btn">
+
+                <span>
+                    +
+                </span>
+
+                Add Meal
+
+            </a>
+
+        </div>
+
+
+
+        <!-- =================================================
+             NUTRITION SUMMARY
+        ================================================== -->
+
+        <div class="summary-grid">
+
+
+            <!-- CALORIES -->
+
+            <div class="summary-card calories-card">
+
+                <div class="card-top">
+
+                    <div class="metric-icon">
+                        🔥
+                    </div>
+
+                    <span class="trend positive">
+                        Today
+                    </span>
+
+                </div>
+
+
+                <p class="metric-label">
+                    Calories
+                </p>
+
+
+                <h3>
+
+                    <span id="caloriesValue">
+
+                        {{ "%.0f"|format(
+                            total_calories|default(0, true)
+                        ) }}
+
+                    </span>
+
+                    <small>
+                        / 2,000 kcal
+                    </small>
+
+                </h3>
+
+
+                <div class="progress">
+
+                    <div class="progress-fill calories-progress"
+                         id="caloriesProgress">
+                    </div>
+
+                </div>
+
+
+                <p class="remaining"
+                   id="caloriesRemaining">
+
+                    2,000 kcal remaining
+
+                </p>
+
+            </div>
+
+
+
+            <!-- PROTEIN -->
+
+            <div class="summary-card">
+
+                <div class="card-top">
+
+                    <div class="metric-icon protein-icon">
+                        🥩
+                    </div>
+
+                    <span class="trend positive">
+                        Protein
+                    </span>
+
+                </div>
+
+
+                <p class="metric-label">
+                    Protein
+                </p>
+
+
+                <h3>
+
+                    {{ "%.1f"|format(
+                        total_protein|default(0, true)
+                    ) }}
+
+                    <small>
+                        / 120 g
+                    </small>
+
+                </h3>
+
+
+                <div class="progress">
+
+                    <div class="progress-fill protein-progress"
+                         id="proteinProgress">
+                    </div>
+
+                </div>
+
+
+                <p class="remaining"
+                   id="proteinRemaining">
+
+                    120 g remaining
+
+                </p>
+
+            </div>
+
+
+
+            <!-- CARBS -->
+
+            <div class="summary-card">
+
+                <div class="card-top">
+
+                    <div class="metric-icon carbs-icon">
+                        🍞
+                    </div>
+
+                    <span class="trend neutral">
+                        Carbs
+                    </span>
+
+                </div>
+
+
+                <p class="metric-label">
+                    Carbohydrates
+                </p>
+
+
+                <h3>
+
+                    {{ "%.1f"|format(
+                        total_carbs|default(0, true)
+                    ) }}
+
+                    <small>
+                        / 250 g
+                    </small>
+
+                </h3>
+
+
+                <div class="progress">
+
+                    <div class="progress-fill carbs-progress"
+                         id="carbsProgress">
+                    </div>
+
+                </div>
+
+
+                <p class="remaining"
+                   id="carbsRemaining">
+
+                    250 g remaining
+
+                </p>
+
+            </div>
+
+
+
+            <!-- WATER -->
+
+            <div class="summary-card">
+
+                <div class="card-top">
+
+                    <div class="metric-icon water-icon">
+                        💧
+                    </div>
+
+                    <span class="trend positive">
+                        Water
+                    </span>
+
+                </div>
+
+
+                <p class="metric-label">
+                    Water
+                </p>
+
+
+                <h3>
+
+                    <span id="waterValue">
+                        {{ "%.1f"|format(
+                            (total_water|default(0, true)) / 1000
+                        ) }}
+                    </span>
+
+                    <small>
+                        / 2.0 L
+                    </small>
+
+                </h3>
+
+
+                <div class="progress">
+
+                    <div class="progress-fill water-progress"
+                         id="waterProgress">
+                    </div>
+
+                </div>
+
+
+                <p class="remaining"
+                   id="waterRemaining">
+
+                    2,000 ml remaining
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             MIDDLE GRID
+        ================================================== -->
+
+        <div class="middle-grid">
+
+
+            <!-- CHART -->
+
+            <div class="dashboard-card chart-card">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h3>
+                            Nutrition Overview
+                        </h3>
+
+                        <p>
+                            Your nutrition intake today
+                        </p>
+
+                    </div>
+
+
+                    <select id="chartPeriod">
+
+                        <option value="today">
+                            Today
+                        </option>
+
+                        <option value="week">
+                            This Week
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="chart-wrapper">
+
+                    <canvas id="nutritionChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- DAILY GOAL -->
+
+            <div class="dashboard-card goal-card">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h3>
+                            Daily Goal
+                        </h3>
+
+                        <p>
+                            Today's progress
+                        </p>
+
+                    </div>
+
+
+                    <span class="goal-badge"
+                          id="goalBadge">
+
+                        0%
+
+                    </span>
+
+                </div>
+
+
+                <div class="goal-circle">
+
+                    <div class="circle-inner">
+
+                        <strong id="goalCalories">
+                            0
+                        </strong>
+
+                        <span>
+                            kcal
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <p class="goal-text"
+                   id="goalText">
+
+                    Start adding meals to track
+                    your daily nutrition goal.
+
+                </p>
+
+
+                <a href="{{ url_for('meals.meal_tracker') }}"
+                   class="outline-btn">
+
+                    Add Meal
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             BOTTOM GRID
+        ================================================== -->
+
+        <div class="bottom-grid">
+
+
+            <!-- TODAY'S MEALS -->
+
+            <div class="dashboard-card meals-card">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h3>
+                            Today's Meals
+                        </h3>
+
+                        <p>
+                            Track what you've eaten today
+                        </p>
+
+                    </div>
+
+
+                    <a href="{{ url_for('meals.meal_tracker') }}"
+                       class="text-btn">
+
+                        Add Meal →
+
+                    </a>
+
+                </div>
+
+
+                <div class="meal-list">
+
+
+                    {% if today_meals|default([], true) %}
+
+
+                        {% for meal in today_meals %}
+
+
+                            <div class="meal-item">
+
+
+                                <div class="meal-icon
+                                    {% if meal.meal_type == 'Breakfast' %}
+                                        breakfast
+                                    {% elif meal.meal_type == 'Lunch' %}
+                                        lunch
+                                    {% elif meal.meal_type == 'Dinner' %}
+                                        dinner
+                                    {% else %}
+                                        snack
+                                    {% endif %}
+                                ">
+
+
+                                    {% if meal.meal_type == 'Breakfast' %}
+
+                                        🌅
+
+                                    {% elif meal.meal_type == 'Lunch' %}
+
+                                        ☀️
+
+                                    {% elif meal.meal_type == 'Dinner' %}
+
+                                        🌙
+
+                                    {% else %}
+
+                                        🍎
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="meal-info">
+
+                                    <strong>
+                                        {{ meal.meal_type }}
+                                    </strong>
+
+
+                                    <span>
+
+                                        {{ meal.food.name }}
+
+                                        ·
+
+                                        {{ "%.0f"|format(
+                                            meal.quantity
+                                        ) }}g
+
+                                    </span>
+
+                                </div>
+
+
+                                <div class="meal-calories">
+
+                                    <strong>
+
+                                        {{ "%.0f"|format(
+                                            meal.calories
+                                        ) }}
+
+                                    </strong>
+
+                                    <span>
+                                        kcal
+                                    </span>
+
+                                </div>
+
+
+                                <span class="meal-status">
+                                    ✓
+                                </span>
+
+
+                            </div>
+
+
+                        {% endfor %}
+
+
+                    {% else %}
+
+
+                        <div class="meal-item empty-meal">
+
+
+                            <div class="meal-icon dinner">
+                                🍽️
+                            </div>
+
+
+                            <div class="meal-info">
+
+                                <strong>
+                                    No meals added
+                                </strong>
+
+                                <span>
+                                    Add your first meal today.
+                                </span>
+
+                            </div>
+
+
+                            <a href="{{ url_for('meals.meal_tracker') }}"
+                               class="add-small-btn">
+
+                                + Add
+
+                            </a>
+
+                        </div>
+
+
+                    {% endif %}
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- AI INSIGHT -->
+
+            <div class="dashboard-card insight-card">
+
+                <div class="ai-heading">
+
+                    <div class="ai-icon">
+                        ✨
+                    </div>
+
+
+                    <div>
+
+                        <h3>
+                            AI Nutrition Insight
+                        </h3>
+
+                        <span>
+                            Personalized for you
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="insight-content">
+
+                    <h4 id="insightTitle">
+                        Your protein intake needs attention
+                    </h4>
+
+
+                    <p id="insightText">
+
+                        Add protein-rich foods to your meals
+                        to help reach your daily nutrition goal.
+
+                    </p>
+
+                </div>
+
+
+                <div class="suggestion">
+
+                    <span>
+                        💡
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+                            Try this:
+                        </strong>
+
+                        <p>
+                            Greek yogurt, eggs,
+                            chicken or lentils.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REAL AI RECOMMENDATIONS LINK -->
+
+                <a href="{{ url_for('recommendations') }}"
+                   class="ai-btn">
+
+                    Get More Recommendations →
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+
+/* =========================================================
+   DATA FROM FLASK
+========================================================= */
+
+const calories =
+    Number("{{ total_calories|default(0, true) }}");
+
+const protein =
+    Number("{{ total_protein|default(0, true) }}");
+
+const carbs =
+    Number("{{ total_carbs|default(0, true) }}");
+
+const fat =
+    Number("{{ total_fat|default(0, true) }}");
+
+const water =
+    Number("{{ total_water|default(0, true) }}");
+
+
+
+/* =========================================================
+   CURRENT DATE
+========================================================= */
+
+const currentDate =
+    document.getElementById("currentDate");
+
+
+if (currentDate) {
+
+    const today = new Date();
+
+    currentDate.textContent =
+        today.toLocaleDateString(
+            "en-US",
+            {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+
+}
+
+
+
+/* =========================================================
+   PROGRESS BAR HELPER
+========================================================= */
+
+function calculatePercentage(current, target) {
+
+    if (target <= 0) {
+        return 0;
+    }
+
+    return Math.min(
+        (current / target) * 100,
+        100
+    );
+
+}
+
+
+
+/* =========================================================
+   CALORIES
+========================================================= */
+
+const caloriesProgress =
+    document.getElementById("caloriesProgress");
+
+
+if (caloriesProgress) {
+
+    caloriesProgress.style.width =
+        calculatePercentage(
+            calories,
+            2000
+        ) + "%";
+
+}
+
+
+const caloriesRemaining =
+    document.getElementById("caloriesRemaining");
+
+
+if (caloriesRemaining) {
+
+    const remaining =
+        Math.max(
+            2000 - calories,
+            0
+        );
+
+
+    caloriesRemaining.textContent =
+        Math.round(remaining) +
+        " kcal remaining";
+
+}
+
+
+
+/* =========================================================
+   PROTEIN
+========================================================= */
+
+const proteinProgress =
+    document.getElementById("proteinProgress");
+
+
+if (proteinProgress) {
+
+    proteinProgress.style.width =
+        calculatePercentage(
+            protein,
+            120
+        ) + "%";
+
+}
+
+
+const proteinRemaining =
+    document.getElementById("proteinRemaining");
+
+
+if (proteinRemaining) {
+
+    const remaining =
+        Math.max(
+            120 - protein,
+            0
+        );
+
+
+    proteinRemaining.textContent =
+        remaining.toFixed(1) +
+        " g remaining";
+
+}
+
+
+
+/* =========================================================
+   CARBS
+========================================================= */
+
+const carbsProgress =
+    document.getElementById("carbsProgress");
+
+
+if (carbsProgress) {
+
+    carbsProgress.style.width =
+        calculatePercentage(
+            carbs,
+            250
+        ) + "%";
+
+}
+
+
+const carbsRemaining =
+    document.getElementById("carbsRemaining");
+
+
+if (carbsRemaining) {
+
+    const remaining =
+        Math.max(
+            250 - carbs,
+            0
+        );
+
+
+    carbsRemaining.textContent =
+        remaining.toFixed(1) +
+        " g remaining";
+
+}
+
+
+
+/* =========================================================
+   WATER
+========================================================= */
+
+const waterProgress =
+    document.getElementById("waterProgress");
+
+
+if (waterProgress) {
+
+    waterProgress.style.width =
+        calculatePercentage(
+            water,
+            2000
+        ) + "%";
+
+}
+
+
+const waterValue =
+    document.getElementById("waterValue");
+
+
+if (waterValue) {
+
+    waterValue.textContent =
+        (water / 1000).toFixed(1);
+
+}
+
+
+const waterRemaining =
+    document.getElementById("waterRemaining");
+
+
+if (waterRemaining) {
+
+    const remaining =
+        Math.max(
+            2000 - water,
+            0
+        );
+
+
+    waterRemaining.textContent =
+        Math.round(remaining) +
+        " ml remaining";
+
+}
+
+
+
+/* =========================================================
+   DAILY GOAL
+========================================================= */
+
+const goalPercentage =
+    calculatePercentage(
+        calories,
+        2000
+    );
+
+
+const goalBadge =
+    document.getElementById("goalBadge");
+
+
+if (goalBadge) {
+
+    goalBadge.textContent =
+        Math.round(goalPercentage) + "%";
+
+}
+
+
+const goalCalories =
+    document.getElementById("goalCalories");
+
+
+if (goalCalories) {
+
+    goalCalories.textContent =
+        Math.round(calories);
+
+}
+
+
+const goalText =
+    document.getElementById("goalText");
+
+
+if (goalText) {
+
+    if (calories === 0) {
+
+        goalText.textContent =
+            "Start adding meals to track your daily nutrition goal.";
+
+    }
+
+    else if (calories < 2000) {
+
+        goalText.textContent =
+            "You're doing great! You have " +
+            Math.round(2000 - calories) +
+            " kcal remaining today.";
+
+    }
+
+    else {
+
+        goalText.textContent =
+            "You've reached your daily calorie target. Great job! 🎉";
+
+    }
+
+}
+
+
+
+/* =========================================================
+   AI INSIGHT
+========================================================= */
+
+const insightTitle =
+    document.getElementById("insightTitle");
+
+
+const insightText =
+    document.getElementById("insightText");
+
+
+if (protein >= 120) {
+
+    if (insightTitle) {
+
+        insightTitle.textContent =
+            "Great job! Your protein target is on track 🎉";
+
+    }
+
+
+    if (insightText) {
+
+        insightText.textContent =
+            "You've reached your daily protein target. Keep maintaining a balanced diet.";
+
+    }
+
+}
+
+else {
+
+    if (insightTitle) {
+
+        insightTitle.textContent =
+            "Your protein intake is below target";
+
+    }
+
+
+    if (insightText) {
+
+        insightText.textContent =
+            "You've consumed " +
+            protein.toFixed(1) +
+            "g of protein today. Adding a protein-rich food to your next meal can help you reach your daily goal.";
+
+    }
+
+}
+
+
+
+/* =========================================================
+   CHART
+========================================================= */
+
+const chartCanvas =
+    document.getElementById("nutritionChart");
+
+
+if (chartCanvas) {
+
+    new Chart(
+        chartCanvas,
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: [
+                    "Calories",
+                    "Protein",
+                    "Carbs",
+                    "Fat"
+                ],
+
+                datasets: [
+
+                    {
+
+                        label: "Today's Intake",
+
+                        data: [
+                            calories,
+                            protein,
+                            carbs,
+                            fat
+                        ],
+
+                        borderWidth: 1
+
+                    }
+
+                ]
+
+            },
+
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+
+/* =========================================================
+   MOBILE SIDEBAR
+========================================================= */
+
+const menuBtn =
+    document.getElementById("menuBtn");
+
+
+const sidebar =
+    document.getElementById("sidebar");
+
+
+const overlay =
+    document.getElementById("overlay");
+
+
+if (menuBtn) {
+
+    menuBtn.addEventListener(
+        "click",
+        function () {
+
+            sidebar.classList.toggle("open");
+
+            overlay.classList.toggle("active");
+
+        }
+    );
+
+}
+
+
+if (overlay) {
+
+    overlay.addEventListener(
+        "click",
+        function () {
+
+            sidebar.classList.remove("open");
+
+            overlay.classList.remove("active");
+
+        }
+    );
+
+}
+
+
+
+/* =========================================================
+   NOTIFICATION
+========================================================= */
+
+function showNotification() {
+
+    alert(
+        "NutriTrack AI: You're doing great! Keep tracking your meals today. 💚"
+    );
+
+}
+
+
+
+/* =========================================================
+   PROFILE MODAL
+========================================================= */
+
+function openProfileModal() {
+
+    const modal =
+        document.getElementById("profileModal");
+
+    if (modal) {
+
+        modal.classList.add("active");
+
+    }
+
+}
+
+
+function closeProfileModal() {
+
+    const modal =
+        document.getElementById("profileModal");
+
+    if (modal) {
+
+        modal.classList.remove("active");
+
+    }
+
+}
+
+
+function closeProfileOutside(event) {
+
+    if (
+        event.target ===
+        document.getElementById("profileModal")
+    ) {
+
+        closeProfileModal();
+
+    }
+
+}
+
+
+/* ESC KEY CLOSE PROFILE */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Escape") {
+
+            closeProfileModal();
+
+        }
+
+    }
+);
+
+
+</script>
+
+
+</body>
+
+</html>

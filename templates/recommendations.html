@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Recommendations | NutriTrack AI</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7f6;
+            color: #172033;
+        }
+
+        .navbar {
+            background: #ffffff;
+            height: 72px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #16a34a;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #344054;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .logout {
+            background: #fee2e2;
+            color: #dc2626 !important;
+            padding: 10px 17px;
+            border-radius: 8px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: auto;
+            padding: 45px 0 70px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero-icon {
+            width: 70px;
+            height: 70px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dcfce7;
+            border-radius: 20px;
+            font-size: 35px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .eyebrow {
+            color: #16a34a;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .summary-card h2 {
+            font-size: 25px;
+        }
+
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .recommendation {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .rec-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .recommendation h3 {
+            margin-bottom: 10px;
+            font-size: 19px;
+        }
+
+        .recommendation p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .ai-box {
+            background: #ecfdf3;
+            border: 1px solid #bbf7d0;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .ai-box h2 {
+            color: #166534;
+            margin-bottom: 8px;
+        }
+
+        .ai-box p {
+            color: #365314;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 800px) {
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .recommendations {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .nav-links a:not(.logout) {
+                display: none;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<nav class="navbar">
+
+    <div class="logo">
+        Nutri<span>Track AI</span>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('scanner.scanner_page') }}">
+            AI Scanner
+        </a>
+
+        <a href="{{ url_for('meals.meal_tracker') }}">
+            Meal Tracker
+        </a>
+
+        <a href="{{ url_for('auth.logout') }}"
+           class="logout">
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="container">
+
+
+    <section class="hero">
+
+        <div class="hero-icon">
+            ✨
+        </div>
+
+        <span class="eyebrow">
+            AI POWERED
+        </span>
+
+        <h1>
+            AI Nutrition Recommendations
+        </h1>
+
+        <p>
+            Personalized suggestions based on your
+            daily nutrition intake.
+        </p>
+
+    </section>
+
+
+    <section class="ai-box">
+
+        <h2>
+            👋 Hi {{ user_name }}!
+        </h2>
+
+        <p>
+            NutriTrack AI analyzed your nutrition intake
+            and prepared some suggestions to help you
+            maintain healthier eating habits.
+        </p>
+
+    </section>
+
+
+    <section class="summary">
+
+
+        <div class="summary-card">
+
+            <p>
+                Calories
+            </p>
+
+            <h2>
+                {{ "%.0f"|format(total_calories) }}
+                kcal
+            </h2>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>
+                Protein
+            </p>
+
+            <h2>
+                {{ "%.1f"|format(total_protein) }}
+                g
+            </h2>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>
+                Carbohydrates
+            </p>
+
+            <h2>
+                {{ "%.1f"|format(total_carbs) }}
+                g
+            </h2>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>
+                Fat
+            </p>
+
+            <h2>
+                {{ "%.1f"|format(total_fat) }}
+                g
+            </h2>
+
+        </div>
+
+
+    </section>
+
+
+    <section class="recommendations">
+
+        {% for item in recommendations %}
+
+        <div class="recommendation">
+
+            <div class="rec-icon">
+                {{ item.icon }}
+            </div>
+
+            <h3>
+                {{ item.title }}
+            </h3>
+
+            <p>
+                {{ item.text }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+
+</main>
+
+
+</body>
+
+</html>

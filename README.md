@@ -95,10 +95,10 @@ The application helps users track their daily meals, monitor nutrition intake, r
 - GitHub
 
 ---
+Clone the repository: git clone https://github.com/aniqa-imran/Nutrition-Analysis-And-Smart-Food-Tracking
 
 ## 📁 Project Structure
 
-```text
 NutriTrack-AI/
 │
 ├── app.py
